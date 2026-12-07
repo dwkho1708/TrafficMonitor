@@ -196,8 +196,9 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
-    <Reference Include="LibreHardwareMonitorLib">
-      <HintPath>LibreHardwareMonitorLib.dll</HintPath>
+    <Reference Include="LibreHardwareMonitorLib, Version=0.9.6.0, Culture=neutral, PublicKeyToken=null">
+      <HintPath>$(OutDir)LibreHardwareMonitorLib.dll</HintPath>
+      <Private>false</Private>
     </Reference>
     <Reference Include="System" />
     <Reference Include="System.Data" />
@@ -229,6 +230,12 @@
   <ItemGroup>
     <ResourceCompile Include="app.rc" />
   </ItemGroup>
+  <PropertyGroup>
+    <LibreHardwareMonitorArchive Condition="'$(LibreHardwareMonitorArchive)' == ''">$(MSBuildProjectDirectory)\..\artifacts\sensor-pawnio-v096\LibreHardwareMonitor-v0.9.6.zip</LibreHardwareMonitorArchive>
+  </PropertyGroup>
+  <Target Name="RestoreLibreHardwareMonitor" BeforeTargets="ResolveAssemblyReferences" Condition="'$(DesignTimeBuild)' != 'true'">
+    <Exec Command="&quot;$(SystemRoot)\System32\WindowsPowerShell\v1.0\powershell.exe&quot; -NoProfile -NonInteractive -ExecutionPolicy RemoteSigned -File &quot;$(MSBuildProjectDirectory)\Restore-LibreHardwareMonitor.ps1&quot; -ArchivePath &quot;$(LibreHardwareMonitorArchive)&quot; -OutputDirectory &quot;$(OutDir).&quot;" />
+  </Target>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">
   </ImportGroup>

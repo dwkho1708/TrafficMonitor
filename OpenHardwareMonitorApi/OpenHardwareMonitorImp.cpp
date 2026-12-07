@@ -180,11 +180,13 @@ namespace OpenHardwareMonitorApi
         for (int i = 0; i < hardware->Sensors->Length; i++)
         {
             //找到温度传感器
-            if (hardware->Sensors[i]->SensorType == SensorType::Temperature)
+            auto sensor = hardware->Sensors[i];
+            auto value = sensor->Value;
+            if (sensor->SensorType == SensorType::Temperature && value.HasValue)
             {
-                float cur_temperture = Convert::ToDouble(hardware->Sensors[i]->Value);
+                float cur_temperture = value.Value;
                 all_temperature.push_back(cur_temperture);
-                if (hardware->Sensors[i]->Name == temperature_name) //如果找到了名称为temperature_name的温度传感器，则将温度保存到core_temperature里
+                if (sensor->Name == temperature_name) //如果找到了名称为temperature_name的温度传感器，则将温度保存到core_temperature里
                     core_temperature = cur_temperture;
             }
         }
@@ -218,11 +220,13 @@ namespace OpenHardwareMonitorApi
         for (int i = 0; i < hardware->Sensors->Length; i++)
         {
             //找到温度传感器
-            if (hardware->Sensors[i]->SensorType == SensorType::Temperature)
+            auto sensor = hardware->Sensors[i];
+            auto value = sensor->Value;
+            if (sensor->SensorType == SensorType::Temperature && value.HasValue)
             {
-                String^ name = hardware->Sensors[i]->Name;
+                String^ name = sensor->Name;
                 //保存每个CPU传感器的温度
-                m_all_cpu_temperature[ClrStringToStdWstring(name)] = Convert::ToDouble(hardware->Sensors[i]->Value);
+                m_all_cpu_temperature[ClrStringToStdWstring(name)] = value.Value;
             }
         }
         //计算平均温度
@@ -298,6 +302,7 @@ namespace OpenHardwareMonitorApi
         m_gpu_nvidia_usage = -1;
         m_gpu_ati_usage = -1;
         m_gpu_intel_usage = -1;
+        m_all_cpu_temperature.clear();
         m_all_hdd_temperature.clear();
         m_all_hdd_usage.clear();
         m_cpu_freq = -1;
